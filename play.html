@@ -23,12 +23,15 @@
         }
         .game-container {
             /* Default 4:3 fallback; overridden dynamically via --aspect */
-            --aspect: 4 / 3;
-            width: 100vw;
+            --aspect: 1.333333;
+            width: min(100vw, calc(100vh * var(--aspect)));
             height: auto;
-            max-width: calc(100vh * (var(--aspect)));
-            max-height: 100vh;
             aspect-ratio: var(--aspect);
+            position: relative;
+        }
+        .prompt-box {
+            width: 100%;
+            height: 100%;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -39,7 +42,6 @@
             display: block;
             width: 100% !important;
             height: 100% !important;
-            flex: 1 1 auto;
         }
         input[type="file"] {
             background: #222;
@@ -65,7 +67,7 @@
             autoplay: "on"
         };
     </script>
-    <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+    <script src="https://unpkg.com"></script>
 </head>
 <body>
     <div class="game-container" id="container"></div>
@@ -83,10 +85,10 @@
             if (/^\d+(\.\d+)?\s*[:/]\s*\d+(\.\d+)?$/.test(cleanRatio)) {
                 const [w, h] = cleanRatio.split(/[:/]/).map(Number);
                 if (w > 0 && h > 0) {
-                    container.style.setProperty("--aspect", `${w} / ${h}`);
+                    container.style.setProperty("--aspect", w / h);
                 }
             } else if (/^\d+(\.\d+)?$/.test(cleanRatio) && parseFloat(cleanRatio) > 0) {
-                container.style.setProperty("--aspect", cleanRatio);
+                container.style.setProperty("--aspect", parseFloat(cleanRatio));
             }
         }
 
@@ -105,7 +107,7 @@
         }
 
         function startRuffle(swfUrl) {
-            container.innerHTML = "<p>Loading game...</p>";
+            container.innerHTML = `<div class="prompt-box"><p>Loading game...</p></div>`;
             enableReloadGuard();
 
             setTimeout(() => {
@@ -119,10 +121,12 @@
 
         function showUploadPrompt(errorMessage = "") {
             container.innerHTML = `
-                <h2>Load Flash Game (.swf)</h2>
-                ${errorMessage ? `<p class="error-msg">${errorMessage}</p>` : ""}
-                <p>Select a valid <strong>.swf</strong> file from your device:</p>
-                <input type="file" id="swf-picker" accept=".swf" />
+                <div class="prompt-box">
+                    <h2>Load Flash Game (.swf)</h2>
+                    ${errorMessage ? `<p class="error-msg">${errorMessage}</p>` : ""}
+                    <p>Select a valid <strong>.swf</strong> file from your device:</p>
+                    <input type="file" id="swf-picker" accept=".swf" />
+                </div>
             `;
 
             document.getElementById("swf-picker").addEventListener("change", function (event) {
