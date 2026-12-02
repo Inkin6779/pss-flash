@@ -22,10 +22,13 @@
             font-family: sans-serif;
         }
         .game-container {
-            /* Default 4:3 (640 / 480) fallback; overridden dynamically via --aspect */
-            --aspect: calc(640 / 480);
-            width: min(100vw, calc(100vh * var(--aspect)));
-            height: min(100vh, calc(100vw / var(--aspect)));
+            /* Default 4:3 fallback; overridden dynamically via --aspect */
+            --aspect: 4 / 3;
+            width: 100vw;
+            height: auto;
+            max-width: calc(100vh * (var(--aspect)));
+            max-height: 100vh;
+            aspect-ratio: var(--aspect);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -34,8 +37,9 @@
         }
         ruffle-player {
             display: block;
-            width: 100%;
-            height: 100%;
+            width: 100% !important;
+            height: 100% !important;
+            flex: 1 1 auto;
         }
         input[type="file"] {
             background: #222;
@@ -72,19 +76,19 @@
         const aspectRatio = params.get("ratio");
         const container = document.getElementById("container");
 
-        // Parse and enforce predetermined aspect ratio (supports "560:384", "560/384", or decimal "1.458")
-        if (aspectRatio) {
-    const cleanRatio = aspectRatio.trim();
-    if (/^\d+(\.\d+)?\s*[:/]\s*\d+(\.\d+)?$/.test(cleanRatio)) {
-        const [w, h] = cleanRatio.split(/[:/]/).map(Number);
-        if (w > 0 && h > 0) {
-            const aspectDecimal = w / h; // Calculate decimal aspect ratio
-            container.style.setProperty("--aspect", aspectDecimal);
+        function applyAspectRatio(ratioParam) {
+            if (!ratioParam) return;
+            const cleanRatio = ratioParam.trim();
+
+            if (/^\d+(\.\d+)?\s*[:/]\s*\d+(\.\d+)?$/.test(cleanRatio)) {
+                const [w, h] = cleanRatio.split(/[:/]/).map(Number);
+                if (w > 0 && h > 0) {
+                    container.style.setProperty("--aspect", `${w} / ${h}`);
+                }
+            } else if (/^\d+(\.\d+)?$/.test(cleanRatio) && parseFloat(cleanRatio) > 0) {
+                container.style.setProperty("--aspect", cleanRatio);
+            }
         }
-    } else if (/^\d+(\.\d+)?$/.test(cleanRatio) && parseFloat(cleanRatio) > 0) {
-        container.style.setProperty("--aspect", cleanRatio);
-    }
-}
 
         function enableReloadGuard() {
             window.addEventListener("beforeunload", function (e) {
@@ -135,6 +139,8 @@
         }
 
         window.addEventListener("DOMContentLoaded", () => {
+            applyAspectRatio(aspectRatio);
+
             if (fileName) {
                 if (isValidSwf(fileName)) {
                     startRuffle(fileName);
