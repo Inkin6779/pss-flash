@@ -74,16 +74,17 @@
 
         // Parse and enforce predetermined aspect ratio (supports "560:384", "560/384", or decimal "1.458")
         if (aspectRatio) {
-            const cleanRatio = aspectRatio.trim();
-            if (/^\d+(\.\d+)?\s*[:/]\s*\d+(\.\d+)?$/.test(cleanRatio)) {
-                const [w, h] = cleanRatio.split(/[:/]/).map(Number);
-                if (w > 0 && h > 0) {
-                    container.style.setProperty("--aspect", `${w} / ${h}`);
-                }
-            } else if (/^\d+(\.\d+)?$/.test(cleanRatio) && parseFloat(cleanRatio) > 0) {
-                container.style.setProperty("--aspect", cleanRatio);
-            }
+    const cleanRatio = aspectRatio.trim();
+    if (/^\d+(\.\d+)?\s*[:/]\s*\d+(\.\d+)?$/.test(cleanRatio)) {
+        const [w, h] = cleanRatio.split(/[:/]/).map(Number);
+        if (w > 0 && h > 0) {
+            const aspectDecimal = w / h; // Calculate decimal aspect ratio
+            container.style.setProperty("--aspect", aspectDecimal);
         }
+    } else if (/^\d+(\.\d+)?$/.test(cleanRatio) && parseFloat(cleanRatio) > 0) {
+        container.style.setProperty("--aspect", cleanRatio);
+    }
+}
 
         function enableReloadGuard() {
             window.addEventListener("beforeunload", function (e) {
