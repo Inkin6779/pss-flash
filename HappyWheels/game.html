@@ -1,24 +1,35 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <link rel="shortcut icon" type="image/jpeg" href="favicon.jpeg">
-        <style>
-            body, html {
-                margin: 0;
-                padding: 0;
-                height: 100%;
-                overflow: hidden;
-            }
-            iframe {
-                width: 100%;
-                height: 100%;
-                border: none;
-            }
-        </style>
-        <title>Happy Wheels</title>
-    </head>
-    <body>
-        <!-- Pass the ROM path via the file-name URL parameter -->
-        <iframe src="../play.html?file-name=HappyWheels/game.swf&ratio=9:5"></iframe>
-    </body>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Wheels</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: black;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="game-frame" allowfullscreen></iframe>
+    <script>
+        const pathParts = window.location.pathname.split('/');
+        pathParts.pop();
+        const folderName = pathParts.pop();
+        const swfFile = "game.swf";
+        const ratio = "16:9";
+        document.getElementById('game-frame').src = `../play.html?file-name=${folderName}/${swfFile}&ratio=${ratio}`;
+    </script>
+</body>
 </html>
