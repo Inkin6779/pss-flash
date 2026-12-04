@@ -22,6 +22,14 @@
     </style>
 </head>
 <body>
-    <iframe src="../play.html?file-name=MeatBoy/game.swf&ratio=384:560" allowfullscreen></iframe>
+    <iframe id="game-frame" allowfullscreen></iframe>
+    <script>
+        const pathParts = window.location.pathname.split('/');
+        pathParts.pop();
+        const folderName = pathParts.pop();
+        const swfFile = "game.swf";
+        const ratio = "384:560";
+        document.getElementById('game-frame').src = `../play.html?file-name=${folderName}/${swfFile}&ratio=${ratio}`;
+    </script>
 </body>
 </html>
